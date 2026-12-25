@@ -7,6 +7,10 @@ on:
         description: "Name der Fassung (Tag der Testausgabe)"
         default: "testfassung"
 
+permissions:
+  contents: write
+  actions: write
+
 jobs:
   bauen:
     uses: ./.github/workflows/flutter-build.yml
