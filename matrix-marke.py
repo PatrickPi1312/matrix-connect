@@ -9,7 +9,7 @@ HOST, KEY = '185.170.114.215', 'SLNdjRB28g4W7FAkIgF5jLhZ76JSp0GluWgwjZUKUWg='
 GRUEN = '008858'
 def ers(rel, alt, neu, n=None, regex=False):
     p = Q/rel; s = p.read_text(encoding='utf-8')
-    if neu in s and (regex or alt not in s): return
+    if neu in s and (regex or alt not in s or alt in neu): return
     k = len(re.findall(alt, s)) if regex else s.count(alt)
     assert k and (n is None or k == n), (rel, alt, k)
     s = re.sub(alt, neu, s) if regex else s.replace(alt, neu)
@@ -95,3 +95,94 @@ gross.save(Q/'flutter/macos/Runner/AppIcon.icns')
     '<path d="M35 0H305L270 42H184V110L154 132 127 110V42H0Z"/><path d="M25 62C48 62 68 80 94 99L151 142 122 165 73 128V235H25Z"/>'
     '<path d="M304 51V235H256V128L151 207 124 185 266 76C282 63 292 55 304 51Z"/></g></svg>\n', encoding='utf-8', newline='\n')
 print('Marke gesetzt')
+# ---------- Aufbau wie Vereinsbüro/Matrix Mail statt RustDesk (Patrick 25.12.2026) ----------
+H = 'flutter/lib/desktop/pages/desktop_home_page.dart'
+ers(H, "import 'package:flutter/services.dart';\n", "import 'package:flutter/services.dart';\nimport 'package:flutter_svg/flutter_svg.dart';\n", 1)
+ers(H, '  Widget buildLeftPane(BuildContext context) {\n', '''  // Matrix Connect: dunkelgrüne Seite mit Team-Matrix-Zeichen, wie im Vereinsbüro
+  static const _dunkelgruen = Color(0xFF174F37);
+  static const _hellgruen = Color(0xFFC4F868);
+
+  Widget buildLeftPane(BuildContext context) {
+    final t = Theme.of(context);
+    return Theme(
+      data: t.copyWith(
+        scaffoldBackgroundColor: const Color(0xFF23664A),
+        colorScheme: t.colorScheme.copyWith(background: _dunkelgruen),
+        textTheme: t.textTheme
+            .apply(bodyColor: Colors.white, displayColor: Colors.white),
+        inputDecorationTheme: const InputDecorationTheme(filled: false),
+      ),
+      child: Builder(builder: _buildLeftPane),
+    );
+  }
+
+  Widget _matrixKopf() {
+    return Row(
+      children: [
+        SvgPicture.asset('assets/icon.svg',
+            width: 44, height: 44, colorFilter: svgColor(Colors.white)),
+        const SizedBox(width: 10),
+        const Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('TEAM MATRIX',
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700)),
+              Text('Connect',
+                  style: TextStyle(color: _hellgruen, fontSize: 13)),
+            ],
+          ),
+        ),
+      ],
+    ).paddingOnly(left: 18, right: 12, top: 20, bottom: 10);
+  }
+
+  Widget _buildLeftPane(BuildContext context) {
+''', 1)
+ers(H, '''      Align(
+        alignment: Alignment.center,
+        child: loadLogo(),
+      ),
+''', '      _matrixKopf(),\n', 1)
+ers(H, 'width: isIncomingOnly ? 280.0 : 200.0', 'width: isIncomingOnly ? 280.0 : 250.0', 1)
+ers(H, 'const BoxDecoration(color: MyTheme.accent)', 'const BoxDecoration(color: _hellgruen)', 1)
+ers(H, '            decoration: BoxDecoration(color: MyTheme.accent),', '            decoration: BoxDecoration(color: _hellgruen),', 1)
+ers(H, '''                        style: TextStyle(
+                          fontSize: 22,
+                        ),''', '''                        style: const TextStyle(
+                          fontSize: 25,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),''', 1)
+ers(H, 'style: TextStyle(fontSize: 15),\n                          ).workaround', 'style: const TextStyle(\n                                fontSize: 18, color: Colors.white),\n                          ).workaround', 1)
+V = 'flutter/lib/desktop/pages/connection_page.dart'
+ers(V, 'width: 320 + 20 * 2,', 'width: 420 + 20 * 2,', 1)
+ers(V, 'maxWidth: 319,', 'maxWidth: 419,', 1)
+ers(V, '''          borderRadius: const BorderRadius.all(Radius.circular(13)),
+          border: Border.all(color: Theme.of(context).colorScheme.background)),''', '''          color: Theme.of(context).colorScheme.background,
+          borderRadius: const BorderRadius.all(Radius.circular(18))),''', 1)
+# Kacheln und Kürzel nur in unseren Grüntönen, nie violett
+C = 'flutter/lib/common.dart'
+ers(C, '''  hash = hash % 16777216;
+  return Color((hash & 0xFF7FFF) | (alpha << 24));''', '''  const toene = [0x008858, 0x174F37, 0x2F7D5B, 0x3F6E5A, 0x4C8C6B, 0x5B7A6A];
+  return Color(toene[hash.abs() % toene.length] | ((alpha as int) << 24));''', 1)
+for f in ['    "purple": Colors.purple,\n', '    "pink": Colors.pink[200]!,\n', '    "indigo": Colors.indigo,\n']:
+    p = Q/C; p.write_text(p.read_text(encoding='utf-8').replace(f, ''), encoding='utf-8', newline='\n')
+ers('flutter/lib/common/widgets/peer_card.dart', '''                    color: str2color('${peer.id}${peer.platform}', 0x7f),
+                    child: Row(''', '''                    color: str2color('${peer.id}${peer.platform}'),
+                    child: Row(''', 1)
+ers(C, 'grayBg = Color(0xFFEFEFF2)', 'grayBg = Color(0xFFF0F5F0)', 1)
+ers(C, 'border = Color(0xFFCCCCCC)', 'border = Color(0xFFD2DCD4)', 1)
+ers(C, 'idColor = Color(0xFF00B6F0)', f'idColor = Color(0xFF{GRUEN})', 1)
+# Einfache Worte für Kunden
+D = 'src/lang/de.rs'
+for a, b in [('("Your Desktop", "Ihr Desktop")', '("Your Desktop", "Hilfe bekommen")'),
+             ('"Mit dieser ID und diesem Passwort kann auf Ihren Desktop zugegriffen werden."', '"Sagen Sie diese Nummer nur jemandem, dem Sie vertrauen."'),
+             ('("Control Remote Desktop", "Entfernten Desktop steuern")', '("Control Remote Desktop", "Jemandem helfen")'),
+             ('("Enter Remote ID", "Entfernte ID eingeben")', '("Enter Remote ID", "Nummer eingeben")'),
+             ('("ID", "ID")', '("ID", "Ihre Nummer")')]:
+    ers(D, a, b, 1)
+print('Aufbau gesetzt')

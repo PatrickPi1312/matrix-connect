@@ -248,13 +248,13 @@ class ColorThemeExtension extends ThemeExtension<ColorThemeExtension> {
 class MyTheme {
   MyTheme._();
 
-  static const Color grayBg = Color(0xFFEFEFF2);
+  static const Color grayBg = Color(0xFFF0F5F0);
   static const Color accent = Color(0xFF008858);
   static const Color accent50 = Color(0x77008858);
   static const Color accent80 = Color(0xAA008858);
   static const Color canvasColor = Color(0xFF212121);
-  static const Color border = Color(0xFFCCCCCC);
-  static const Color idColor = Color(0xFF00B6F0);
+  static const Color border = Color(0xFFD2DCD4);
+  static const Color idColor = Color(0xFF008858);
   static const Color darkGray = Color.fromARGB(255, 148, 148, 148);
   static const Color cmIdColor = Color(0xFF21790B);
   static const Color dark = Colors.black87;
@@ -1409,8 +1409,8 @@ Color str2color(String str, [alpha = 0xFF]) {
   for (var i = 0; i < str.length; i += 1) {
     hash = str.codeUnitAt(i) + ((hash << 5) - hash);
   }
-  hash = hash % 16777216;
-  return Color((hash & 0xFF7FFF) | (alpha << 24));
+  const toene = [0x008858, 0x174F37, 0x2F7D5B, 0x3F6E5A, 0x4C8C6B, 0x5B7A6A];
+  return Color(toene[hash.abs() % toene.length] | ((alpha as int) << 24));
 }
 
 Color str2color2(String str, {List<int> existing = const []}) {
@@ -1419,13 +1419,10 @@ Color str2color2(String str, {List<int> existing = const []}) {
     "green": Colors.green,
     "blue": Colors.blue,
     "orange": Colors.orange,
-    "purple": Colors.purple,
     "grey": Colors.grey,
     "cyan": Colors.cyan,
     "lime": Colors.lime,
     "teal": Colors.teal,
-    "pink": Colors.pink[200]!,
-    "indigo": Colors.indigo,
     "brown": Colors.brown,
   };
   final color = colorMap[str.toLowerCase()];

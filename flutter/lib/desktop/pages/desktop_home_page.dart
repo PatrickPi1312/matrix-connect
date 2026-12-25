@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/common/widgets/animated_rotation_widget.dart';
 import 'package:flutter_hbb/common/widgets/custom_password.dart';
@@ -75,7 +76,49 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         block: _block, mask: true, use: canBeBlocked, child: child);
   }
 
+  // Matrix Connect: dunkelgrüne Seite mit Team-Matrix-Zeichen, wie im Vereinsbüro
+  static const _dunkelgruen = Color(0xFF174F37);
+  static const _hellgruen = Color(0xFFC4F868);
+
   Widget buildLeftPane(BuildContext context) {
+    final t = Theme.of(context);
+    return Theme(
+      data: t.copyWith(
+        scaffoldBackgroundColor: const Color(0xFF23664A),
+        colorScheme: t.colorScheme.copyWith(background: _dunkelgruen),
+        textTheme: t.textTheme
+            .apply(bodyColor: Colors.white, displayColor: Colors.white),
+        inputDecorationTheme: const InputDecorationTheme(filled: false),
+      ),
+      child: Builder(builder: _buildLeftPane),
+    );
+  }
+
+  Widget _matrixKopf() {
+    return Row(
+      children: [
+        SvgPicture.asset('assets/icon.svg',
+            width: 44, height: 44, colorFilter: svgColor(Colors.white)),
+        const SizedBox(width: 10),
+        const Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('TEAM MATRIX',
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700)),
+              Text('Connect',
+                  style: TextStyle(color: _hellgruen, fontSize: 13)),
+            ],
+          ),
+        ),
+      ],
+    ).paddingOnly(left: 18, right: 12, top: 20, bottom: 10);
+  }
+
+  Widget _buildLeftPane(BuildContext context) {
     final isIncomingOnly = bind.isIncomingOnly();
     final isOutgoingOnly = bind.isOutgoingOnly();
     final children = <Widget>[
@@ -85,10 +128,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           alignment: Alignment.center,
           child: loadPowered(context),
         ),
-      Align(
-        alignment: Alignment.center,
-        child: loadLogo(),
-      ),
+      _matrixKopf(),
       buildTip(context),
       if (!isOutgoingOnly) buildIDBoard(context),
       if (!isOutgoingOnly) buildPasswordBoard(context),
@@ -129,7 +169,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     return ChangeNotifierProvider.value(
       value: gFFI.serverModel,
       child: Container(
-        width: isIncomingOnly ? 280.0 : 200.0,
+        width: isIncomingOnly ? 280.0 : 250.0,
         color: Theme.of(context).colorScheme.background,
         child: Stack(
           children: [
@@ -196,7 +236,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         children: [
           Container(
             width: 2,
-            decoration: const BoxDecoration(color: MyTheme.accent),
+            decoration: const BoxDecoration(color: _hellgruen),
           ).marginOnly(top: 5),
           Expanded(
             child: Padding(
@@ -238,8 +278,10 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                           border: InputBorder.none,
                           contentPadding: EdgeInsets.only(top: 10, bottom: 10),
                         ),
-                        style: TextStyle(
-                          fontSize: 22,
+                        style: const TextStyle(
+                          fontSize: 25,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
                         ),
                       ).workaroundFreezeLinuxMint(),
                     ),
@@ -303,7 +345,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           Container(
             width: 2,
             height: 52,
-            decoration: BoxDecoration(color: MyTheme.accent),
+            decoration: BoxDecoration(color: _hellgruen),
           ),
           Expanded(
             child: Padding(
@@ -336,7 +378,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                               contentPadding:
                                   EdgeInsets.only(top: 14, bottom: 10),
                             ),
-                            style: TextStyle(fontSize: 15),
+                            style: const TextStyle(
+                                fontSize: 18, color: Colors.white),
                           ).workaroundFreezeLinuxMint(),
                         ),
                       ),
