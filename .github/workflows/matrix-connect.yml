@@ -1,0 +1,16 @@
+name: Matrix Connect bauen
+
+on:
+  workflow_dispatch:
+    inputs:
+      fassung:
+        description: "Name der Fassung (Tag der Testausgabe)"
+        default: "testfassung"
+
+jobs:
+  bauen:
+    uses: ./.github/workflows/flutter-build.yml
+    secrets: inherit
+    with:
+      upload-artifact: true
+      upload-tag: ${{ inputs.fassung }}
