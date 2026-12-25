@@ -2398,6 +2398,47 @@ bool handleUriLink({List<String>? cmdArgs, Uri? uri, String? uriString}) {
   return false;
 }
 
+/// matrixconnect://hilfe/<code>: Ein Mitglied hat in der MatrixSuite Hilfe angefordert.
+/// Dieses Gerät meldet dafür einmal seine Nummer an Team Matrix. Verbinden muss die Person danach trotzdem selbst erlauben.
+String _hilfeCode = '';
+Future<void> meldeHilfe(String code) async {
+  if (!RegExp(r'^[A-Za-z0-9_-]{24,64}$').hasMatch(code) || code == _hilfeCode) {
+    return;
+  }
+  _hilfeCode = code;
+  if (isDesktop) {
+    windowOnTop(null);
+  }
+  for (var i = 0; i < 12; i++) {
+    // Beim ersten Start dauert es etwas, bis das Fenster und die Nummer da sind.
+    await Future.delayed(Duration(milliseconds: i == 0 ? 800 : 1500));
+    try {
+      final nummer = (await bind.mainGetMyId()).replaceAll(' ', '');
+      if (!RegExp(r'^[0-9]{6,12}$').hasMatch(nummer)) {
+        continue;
+      }
+      final r = await http.post(
+          Uri.parse('https://gast.teammatrix.at/api/gast/hilfe/nummer'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({'code': code, 'nummer': nummer}));
+      if (r.statusCode == 200) {
+        showToast(
+            'Deine Anfrage ist da. Lass Matrix Connect bitte offen, gleich verbindet sich jemand.');
+        return;
+      }
+      if (r.statusCode == 404) {
+        showToast(
+            'Diese Anfrage ist nicht mehr offen. Bitte fordere in der MatrixSuite noch einmal Hilfe an.');
+        return;
+      }
+    } catch (e) {
+      debugPrint('Hilfe-Anfrage: $e');
+    }
+  }
+  _hilfeCode = '';
+  showToast('Keine Verbindung zu Team Matrix. Bitte versuche es noch einmal.');
+}
+
 List<String>? urlLinkToCmdArgs(Uri uri) {
   String? command;
   String? id;
@@ -2418,6 +2459,11 @@ List<String>? urlLinkToCmdArgs(Uri uri) {
     // For compatibility
     command = '--connect';
     id = uri.path.substring("/new/".length);
+  } else if (uri.authority == "hilfe") {
+    if (uri.path.length > 1) {
+      meldeHilfe(uri.path.substring(1));
+    }
+    return null;
   } else if (uri.authority == "config") {
     if (isAndroid || isIOS) {
       final allowDeepLinkServerSettings =
