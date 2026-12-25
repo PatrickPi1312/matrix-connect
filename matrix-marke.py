@@ -41,6 +41,42 @@ ers('flutter/android/app/build.gradle', 'applicationId "com.carriez.flutter_hbb"
 # Windows
 for a, b in [('"RustDesk Remote Desktop"', f'"{ANZEIGE} – Fernhilfe von Team Matrix"'), ('"ProductName", "RustDesk"', f'"ProductName", "{ANZEIGE}"')]:
     ers('flutter/windows/runner/Runner.rc', a, b, 1)
+# Fenster im Matrix-Mail-Stil: kein Rosa, kein Violett, kein RustDesk-Blau
+FEST = f'Color(0xFF{GRUEN})'
+ers('flutter/lib/desktop/pages/desktop_home_page.dart', 'Color.fromARGB(255, 226, 66, 188)', FEST, 1)
+ers('flutter/lib/desktop/pages/desktop_home_page.dart', 'Color.fromARGB(255, 244, 114, 124)', 'Color(0xFF00704A)', 1)
+ers('flutter/lib/desktop/pages/desktop_home_page.dart', 'Color.fromARGB(255, 198, 86, 157)', 'Color(0xFF9A5B00)', 1)
+ers('flutter/lib/desktop/pages/desktop_home_page.dart', 'Color.fromARGB(255, 247, 205, 232)', 'Color(0xFFFBEBD0)', 1)
+ers('flutter/lib/mobile/pages/server_page.dart', 'Color(0xffe242bc)', FEST, 1)
+ers('flutter/lib/mobile/pages/server_page.dart', 'Color(0xfff4727c)', 'Color(0xFF00704A)', 1)
+ers('flutter/lib/desktop/pages/server_page.dart', 'Color(0xff00bfe1)', FEST, 1)
+ers('flutter/lib/desktop/pages/server_page.dart', 'Color(0xff0071ff)', 'Color(0xFF00704A)', 1)
+for p in (Q/'flutter/lib').rglob('*.dart'):
+    s = p.read_text(encoding='utf-8'); t = re.sub(r'0xFF2c8cff', f'0xFF{GRUEN}', s, flags=re.I)
+    t = '\n'.join(z if re.search(r'"(blue|purple)":', z) else re.sub(r'Colors\.(blue|blueAccent|purple)\b(?!\[|\.shade)', FEST, z) for z in t.split('\n'))
+    if t != s: p.write_text(t, encoding='utf-8', newline='\n')
+# Hinweise
+ers('flutter/lib/common.dart', "if (bind.mainGetBuildinOption(key: \"hide-powered-by-me\") == 'Y') {", "if (true) { // Herkunft steht unter Einstellungen → Über", 1)
+ers('flutter/lib/desktop/pages/desktop_setting_page.dart', "Purslane Tech Pte. Ltd.\\n$license'", "Purslane Tech Pte. Ltd.\\n$license\\n\\nMatrix Connect ist eine angepasste Fassung von RustDesk 1.5.5 (AGPL-3.0).\\nQuelltext: github.com/PatrickPi1312/matrix-connect'", 1)
+ers('flutter/lib/desktop/pages/desktop_setting_page.dart', "translate('Slogan_tip')", "'Fernhilfe von Team Matrix, Wien'", 1)
+ers('flutter/lib/common/widgets/peers_view.dart', 'Icons.sentiment_very_dissatisfied_rounded', 'Icons.devices_rounded', 1)
+# Unser Server ist der eigene: kein „eigenen Server einrichten“, keine Bremse für öffentliche Server, keine Anfragen an rustdesk.com, keine RustDesk-Konten
+ers('src/common.rs', '    crate::get_custom_rendezvous_server(get_option("custom-rendezvous-server")).is_empty()\n', '    false // Matrix Connect: immer eigener Server\n', 1)
+ers('src/common.rs', '    "https://admin.rustdesk.com".to_owned()\n', '    String::new() // Matrix Connect: kein Kontoserver\n', 1)
+# Windows-Datei
+ers('libs/portable/Cargo.toml', 'ProductName = "RustDesk"', f'ProductName = "{ANZEIGE}"', 1)
+ers('libs/portable/Cargo.toml', 'OriginalFilename = "rustdesk.exe"', f'OriginalFilename = "{NAME}.exe"', 1)
+ers('libs/portable/Cargo.toml', 'FileDescription = "RustDesk Remote Desktop"', f'FileDescription = "{ANZEIGE} – Fernhilfe von Team Matrix"', 1)
+ers('libs/hbb_common/src/config.rs', 'HARD_SETTINGS: RwLock<HashMap<String, String>> = Default::default();', 'HARD_SETTINGS: RwLock<HashMap<String, String>> = RwLock::new(HashMap::from([("disable-account".to_owned(), "Y".to_owned())]));', 1)
+ers('res/msi/preprocess.py', '    license_content = re.sub(r"Purslane(?: Tech Pte\\.)? Ltd", app_name, license_content, flags=re.IGNORECASE)\n', '    # Matrix Connect: Urheber Purslane bleibt stehen\n', 1)
+# Mac: App heißt wie APP_NAME, eigene Kennung
+ers('flutter/macos/Runner/Configs/AppInfo.xcconfig', 'PRODUCT_NAME = RustDesk', f'PRODUCT_NAME = {NAME}', 1)
+ers('flutter/macos/Runner/Configs/AppInfo.xcconfig', 'com.carriez.flutterHbb', 'at.teammatrix.connect', 1)
+ers('flutter/macos/Runner.xcodeproj/project.pbxproj', 'com.carriez.rustdesk', 'at.teammatrix.connect', 3)
+ers('flutter/macos/Runner.xcodeproj/project.pbxproj', 'RustDesk.app', f'{NAME}.app')
+ers('flutter/macos/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme', 'RustDesk.app', f'{NAME}.app', 4)
+ers('flutter/macos/Runner/Base.lproj/MainMenu.xib', 'customModule="RustDesk"', f'customModule="{NAME}"', 2)
+ers('build.py', 'Release/RustDesk.app/Contents/MacOS/', f'Release/{NAME}.app/Contents/MacOS/', 1)
 # Symbole
 for d, g in {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}.items():
     r = Q/f'flutter/android/app/src/main/res/mipmap-{d}'

@@ -18,3 +18,25 @@ jobs:
     with:
       upload-artifact: true
       upload-tag: ${{ inputs.fassung }}
+
+  namen:
+    needs: bauen
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dateien der Ausgabe richtig benennen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+          T: ${{ inputs.fassung }}
+        run: |
+          gh api "repos/$R/releases/tags/$T" --jq '.assets[]|"\(.id) \(.name)"' | while read -r id name; do
+            case "$name" in
+              *signed.apk) neu=Matrix-Connect-Android.apk ;;
+              *.dmg) neu=Matrix-Connect-Mac.dmg ;;
+              *.exe) neu=Matrix-Connect-Windows.exe ;;
+              *.msi) neu=Matrix-Connect-Windows-Verwaltung.msi ;;
+              *) continue ;;
+            esac
+            gh api -X PATCH "repos/$R/releases/assets/$id" -f name="$neu" --jq .name
+          done
+          gh release edit "$T" -R "$R" --title "Matrix Connect $T"
