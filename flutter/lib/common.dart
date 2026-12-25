@@ -3334,17 +3334,23 @@ Widget buildErrorBanner(BuildContext context,
       ));
 }
 
+/// Matrix Connect: selbst vergebener Name, sonst Computername, sonst Benutzer, zuletzt die Nummer.
+String anzeigeName(String nummer, String alias, String hostname, String username) {
+  for (final n in [alias, hostname, username]) {
+    if (n.trim().isNotEmpty) return n.trim();
+  }
+  return formatID(nummer);
+}
+
 String getDesktopTabLabel(String peerId, String alias) {
-  String label = alias.isEmpty ? peerId : alias;
+  if (alias.trim().isNotEmpty) return alias.trim();
+  String label = peerId;
   try {
     String peer = bind.mainGetPeerSync(id: peerId);
     Map<String, dynamic> config = jsonDecode(peer);
     if (config['info']['hostname'] is String) {
       String hostname = config['info']['hostname'];
-      if (hostname.isNotEmpty &&
-          !label.toLowerCase().contains(hostname.toLowerCase())) {
-        label += "@$hostname";
-      }
+      label = anzeigeName(peerId, '', hostname, '');
     }
   } catch (e) {
     debugPrint("Failed to get hostname:$e");

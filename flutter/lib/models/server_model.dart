@@ -684,6 +684,13 @@ class ServerModel with ChangeNotifier {
     });
   }
 
+  /// Matrix Connect: Maus und Tastatur für den Helfer frei oder wieder zu.
+  void eingreifen(Client client, bool an) {
+    bind.cmSwitchPermission(connId: client.id, name: "keyboard", enabled: an);
+    client.keyboard = an;
+    notifyListeners();
+  }
+
   void sendLoginResponse(Client client, bool res) async {
     if (res) {
       bind.cmLoginRes(connId: client.id, res: res);

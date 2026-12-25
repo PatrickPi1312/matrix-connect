@@ -189,7 +189,8 @@ class _PeerCardState extends State<_PeerCard>
                         getOnline(isPortrait ? 4 : 8, peer.online),
                         Expanded(
                             child: Text(
-                          peer.alias.isEmpty ? formatID(peer.id) : peer.alias,
+                          anzeigeName(
+                              peer.id, peer.alias, peer.hostname, peer.username),
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.titleSmall,
                         )),
@@ -203,7 +204,7 @@ class _PeerCardState extends State<_PeerCard>
                               child: Align(
                                 alignment: Alignment.centerLeft,
                                 child: Text(
-                                  name,
+                                  'Nummer ${formatID(peer.id)}',
                                   style: isPortrait ? null : greyStyle,
                                   textAlign: TextAlign.start,
                                   overflow: TextOverflow.ellipsis,
@@ -325,7 +326,7 @@ class _PeerCardState extends State<_PeerCard>
                                       message: name,
                                       waitDuration: const Duration(seconds: 1),
                                       child: Text(
-                                        name,
+                                        'Nummer ${formatID(peer.id)}',
                                         style: const TextStyle(
                                             color: Colors.white70,
                                             fontSize: 12),
@@ -371,7 +372,8 @@ class _PeerCardState extends State<_PeerCard>
                         getOnline(8, peer.online),
                         Expanded(
                             child: Text(
-                          peer.alias.isEmpty ? formatID(peer.id) : peer.alias,
+                          anzeigeName(
+                              peer.id, peer.alias, peer.hostname, peer.username),
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.titleSmall,
                         )),
@@ -946,7 +948,7 @@ abstract class BasePeerCard extends StatelessWidget {
         }
 
         deleteConfirmDialog(onSubmit,
-            '${translate('Delete')} "${peer.alias.isEmpty ? formatID(peer.id) : peer.alias}"?');
+            '${translate('Delete')} "${anzeigeName(peer.id, peer.alias, peer.hostname, peer.username)}"?');
       },
       padding: menuPadding,
       dismissOnClicked: true,

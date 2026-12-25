@@ -140,7 +140,7 @@ class ConnectionManagerState extends State<ConnectionManager>
               gFFI.chatModel.showChatPage(MessageKey(client.peerId, client.id));
             });
           }
-          windowManager.setTitle(getWindowNameWithId(client.peerId));
+          windowManager.setTitle('${client.name} - ${getWindowName()}');
           gFFI.cmFileModel.updateCurrentClientId(client.id);
         }
       }
@@ -735,13 +735,7 @@ class _PrivilegeBoardState extends State<_PrivilegeBoard> {
                         client.keyboard,
                         Icons.keyboard,
                         (enabled) {
-                          bind.cmSwitchPermission(
-                              connId: client.id,
-                              name: "keyboard",
-                              enabled: enabled);
-                          setState(() {
-                            client.keyboard = enabled;
-                          });
+                          gFFI.serverModel.eingreifen(client, enabled);
                         },
                         translate('Enable keyboard/mouse'),
                         canModify: canModifyPermission,
@@ -888,6 +882,16 @@ class _CmControlPanel extends StatelessWidget {
     return Column(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
+        if (client.type_() == ClientType.remote)
+          buildButton(
+            context,
+            color: client.keyboard ? const Color(0xFF9A5B00) : MyTheme.accent,
+            onClick: () => model.eingreifen(client, !client.keyboard),
+            text: client.keyboard
+                ? 'Wieder nur zusehen lassen'
+                : 'Bitte machen Sie das für mich',
+            textColor: Colors.white,
+          ),
         Offstage(
           offstage: !client.inVoiceCall,
           child: Row(
@@ -1108,8 +1112,7 @@ class _CmControlPanel extends StatelessWidget {
                       context,
                       color: MyTheme.accent,
                       onClick: () {
-                        handleAccept(context);
-                        windowManager.minimize();
+                        handleAccept(context); // Matrix Connect: Fenster bleibt sichtbar
                       },
                       text: 'Accept',
                       textColor: Colors.white,

@@ -186,3 +186,99 @@ for a, b in [('("Your Desktop", "Ihr Desktop")', '("Your Desktop", "Hilfe bekomm
              ('("ID", "ID")', '("ID", "Ihre Nummer")')]:
     ers(D, a, b, 1)
 print('Aufbau gesetzt')
+# Fernhilfe: Link „Ich helfe“ auf allen Geräten, unser Name als Hersteller (die Urheberzeile bleibt), Sitzungsfenster bleibt nach dem Annehmen offen
+ers('flutter/macos/Runner/Info.plist', '<string>rustdesk</string>', '<string>matrixconnect</string>', 1)
+ers('flutter/ios/Runner/Info.plist', '<string>rustdesk</string>', '<string>matrixconnect</string>', 1)
+ers('flutter/android/app/src/main/AndroidManifest.xml', '<data android:scheme="rustdesk" />', '<data android:scheme="matrixconnect" />', 1)
+ers('flutter/windows/runner/Runner.rc', '"CompanyName", "Purslane Tech Pte. Ltd."', '"CompanyName", "Team Matrix"', 1)
+S = 'flutter/lib/desktop/pages/server_page.dart'
+ers(S, '''                        handleAccept(context);
+                        windowManager.minimize();
+''', '''                        handleAccept(context); // Matrix Connect: Fenster bleibt sichtbar
+''', 1)
+ers(S, '''                          bind.cmSwitchPermission(
+                              connId: client.id,
+                              name: "keyboard",
+                              enabled: enabled);
+                          setState(() {
+                            client.keyboard = enabled;
+                          });
+''', '''                          gFFI.serverModel.eingreifen(client, enabled);
+''', 1)
+ers('flutter/lib/models/server_model.dart', '''  void sendLoginResponse(Client client, bool res) async {
+''', '''  /// Matrix Connect: Maus und Tastatur für den Helfer frei oder wieder zu.
+  void eingreifen(Client client, bool an) {
+    bind.cmSwitchPermission(connId: client.id, name: "keyboard", enabled: an);
+    client.keyboard = an;
+    notifyListeners();
+  }
+
+  void sendLoginResponse(Client client, bool res) async {
+''', 1)
+ers(S, '''    return Column(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        Offstage(
+          offstage: !client.inVoiceCall,
+''', '''    return Column(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        if (client.type_() == ClientType.remote)
+          buildButton(
+            context,
+            color: client.keyboard ? const Color(0xFF9A5B00) : MyTheme.accent,
+            onClick: () => model.eingreifen(client, !client.keyboard),
+            text: client.keyboard
+                ? 'Wieder nur zusehen lassen'
+                : 'Bitte machen Sie das für mich',
+            textColor: Colors.white,
+          ),
+        Offstage(
+          offstage: !client.inVoiceCall,
+''', 1)
+print('Fernhilfe gesetzt')
+# Namen statt Nummern (Patrick K., 25.12.2026): groß steht der Name, die Nummer nur klein zum Kennen
+K = 'flutter/lib/common/widgets/peer_card.dart'
+ers(C, '''String getDesktopTabLabel(String peerId, String alias) {
+  String label = alias.isEmpty ? peerId : alias;
+''', '''/// Matrix Connect: selbst vergebener Name, sonst Computername, sonst Benutzer, zuletzt die Nummer.
+String anzeigeName(String nummer, String alias, String hostname, String username) {
+  for (final n in [alias, hostname, username]) {
+    if (n.trim().isNotEmpty) return n.trim();
+  }
+  return formatID(nummer);
+}
+
+String getDesktopTabLabel(String peerId, String alias) {
+  if (alias.trim().isNotEmpty) return alias.trim();
+  String label = peerId;
+''', 1)
+ers(C, '''      if (hostname.isNotEmpty &&
+          !label.toLowerCase().contains(hostname.toLowerCase())) {
+        label += "@$hostname";
+      }
+''', '''      label = anzeigeName(peerId, '', hostname, '');
+''', 1)
+ers(K, 'peer.alias.isEmpty ? formatID(peer.id) : peer.alias,\n', 'anzeigeName(\n                              peer.id, peer.alias, peer.hostname, peer.username),\n', 2)
+ers(K, '''"${peer.alias.isEmpty ? formatID(peer.id) : peer.alias}"?''', '''"${anzeigeName(peer.id, peer.alias, peer.hostname, peer.username)}"?''', 1)
+s = (Q/K).read_text(encoding='utf-8')
+# Beide Kachelarten: die kleine Zeile zeigt die Nummer, der Hinweis beim Zeigen Benutzer und Computer
+if 'Nummer ${formatID' not in s:
+    n1, n2 = '                                child: Text(\n                                  name,\n', '                                      child: Text(\n                                        name,\n'
+    assert s.count(n1) == 1 and s.count(n2) == 1, 'Nummernzeile'
+    s = s.replace(n1, n1.replace('name,', "'Nummer ${formatID(peer.id)}',")).replace(n2, n2.replace('name,', "'Nummer ${formatID(peer.id)}',"))
+    (Q/K).write_text(s, encoding='utf-8', newline='\n')
+A = 'flutter/lib/common/widgets/autocomplete.dart'
+ers(A, '''                                                      widget.peer.alias.isEmpty
+                                                          ? formatID(
+                                                              widget.peer.id)
+                                                          : widget.peer.alias,
+''', '''                                                      anzeigeName(
+                                                          widget.peer.id,
+                                                          widget.peer.alias,
+                                                          widget.peer.hostname,
+                                                          widget.peer.username),
+''', 1)
+ers(A, 'widget.peer.alias.isNotEmpty\n', '(widget.peer.alias + widget.peer.hostname + widget.peer.username).trim().isNotEmpty\n', 1)
+ers(S, 'windowManager.setTitle(getWindowNameWithId(client.peerId));', "windowManager.setTitle('${client.name} - ${getWindowName()}');", 1)
+print('Namen gesetzt')

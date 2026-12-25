@@ -357,17 +357,18 @@ class AutocompletePeerTileState extends State<AutocompletePeerTile> {
                                                         8, widget.peer.online),
                                                     Expanded(
                                                         child: Text(
-                                                      widget.peer.alias.isEmpty
-                                                          ? formatID(
-                                                              widget.peer.id)
-                                                          : widget.peer.alias,
+                                                      anzeigeName(
+                                                          widget.peer.id,
+                                                          widget.peer.alias,
+                                                          widget.peer.hostname,
+                                                          widget.peer.username),
                                                       overflow:
                                                           TextOverflow.ellipsis,
                                                       style: Theme.of(context)
                                                           .textTheme
                                                           .titleSmall,
                                                     )),
-                                                    widget.peer.alias.isNotEmpty
+                                                    (widget.peer.alias + widget.peer.hostname + widget.peer.username).trim().isNotEmpty
                                                         ? Padding(
                                                             padding:
                                                                 const EdgeInsets
