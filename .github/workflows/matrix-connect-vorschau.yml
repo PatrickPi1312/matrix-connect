@@ -1,0 +1,25 @@
+name: Matrix Connect Vorschau
+# Zeichnet die Tastenleiste der Handy-Ansicht und prüft ihre Tasten, ohne die ganze App zu bauen.
+on:
+  workflow_dispatch:
+  push:
+    paths: ["flutter/vorschau/**", ".github/workflows/matrix-connect-vorschau.yml"]
+permissions: { contents: read }
+jobs:
+  vorschau:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: "3.24.5" }
+      - working-directory: flutter/vorschau
+        run: |
+          python3 mach.py
+          export FLUTTER_ROOT="$(dirname "$(dirname "$(readlink -f "$(command -v flutter)")")")"
+          flutter pub get
+          flutter analyze --no-fatal-infos lib || true
+          flutter test --update-goldens
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: vorschau, path: flutter/vorschau/test/*.png }

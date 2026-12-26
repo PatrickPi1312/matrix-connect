@@ -905,7 +905,7 @@ void wrongPasswordDialog(SessionID sessionId,
     }
 
     submit() {
-      enterPasswordDialog(sessionId, dialogManager);
+      enterPasswordDialog(sessionId, dialogManager, askCode: true);
     }
 
     return CustomAlertDialog(
@@ -928,11 +928,14 @@ void wrongPasswordDialog(SessionID sessionId,
 }
 
 void enterPasswordDialog(
-    SessionID sessionId, OverlayDialogManager dialogManager) async {
+    SessionID sessionId, OverlayDialogManager dialogManager,
+    {bool askCode = false}) async {
   await _connectDialog(
     sessionId,
     dialogManager,
     passwordController: TextEditingController(),
+    // On the phone most connections are accepted on the other side, so say that first.
+    waitFirst: isMobile && !askCode,
   );
 }
 
@@ -969,7 +972,9 @@ _connectDialog(
   TextEditingController? passwordController,
   String? osAccountDescTip,
   bool waitForAccept = false,
+  bool waitFirst = false,
 }) async {
+  var waiting = waitFirst;
   final errUsername = ''.obs;
   var rememberPassword = false;
   if (passwordController != null) {
@@ -1113,6 +1118,20 @@ _connectDialog(
             },
           ),
         ],
+      );
+    }
+
+    if (waiting) {
+      return CustomAlertDialog(
+        title: Text('Warte auf Freigabe'),
+        content: Text(
+            'Am anderen Gerät muss jemand auf „Akzeptieren“ drücken. Danach geht es hier von selbst weiter.'),
+        actions: [
+          dialogButton('Cancel', onPressed: cancel, isOutline: true),
+          dialogButton('Code eingeben',
+              onPressed: () => setState(() => waiting = false)),
+        ],
+        onCancel: cancel,
       );
     }
 
