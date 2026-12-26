@@ -2400,11 +2400,10 @@ bool handleUriLink({List<String>? cmdArgs, Uri? uri, String? uriString}) {
 }
 
 /// matrixconnect://hilfe/<code>: Ein Mitglied hat in der MatrixSuite Hilfe angefordert.
-/// Dieses Gerät meldet dafür einmal seine Nummer an Team Matrix. Verbinden muss die Person danach selbst erlauben,
-/// außer auf diesem Gerät ist „hilfe-ohne-frage“ = Y gesetzt (Matrix OS, eigene Geräte). Dann geht ein frischer Einmalcode mit,
-/// den Team Matrix nur dem zeigt, der die Anfrage übernommen hat.
+/// Dieses Gerät meldet dafür einmal seine Nummer an Team Matrix und einen frischen Einmalcode. Den Code bekommt nur ein anderes
+/// Gerät desselben Kontos („eigen“), jeder andere Helfer muss hier wie bisher angenommen werden.
+/// Mit „hilfe-ohne-frage“ = Y (Matrix OS) bekommt ihn jeder, der die Anfrage übernimmt.
 Future<String> _hilfeZugang() async {
-  if (await bind.mainGetOption(key: 'hilfe-ohne-frage') != 'Y') return '';
   final alt = await bind.mainGetTemporaryPassword();
   await bind.mainUpdateTemporaryPassword();
   for (var i = 0; i < 20; i++) {
@@ -2439,7 +2438,8 @@ Future<void> meldeHilfe(String code) async {
       return;
     }
   }
-  final zugang = await _hilfeZugang();
+  final zugang = isDesktop ? await _hilfeZugang() : '';
+  final jeder = await bind.mainGetOption(key: 'hilfe-ohne-frage') == 'Y';
   for (var i = 0; i < 12; i++) {
     // Beim ersten Start dauert es etwas, bis das Fenster und die Nummer da sind.
     await Future.delayed(Duration(milliseconds: i == 0 ? 800 : 1500));
@@ -2454,7 +2454,8 @@ Future<void> meldeHilfe(String code) async {
           body: jsonEncode({
             'code': code,
             'nummer': nummer,
-            if (zugang.isNotEmpty) 'zugang': zugang
+            if (zugang.isNotEmpty) 'zugang': zugang,
+            if (!jeder) 'eigen': true
           }));
       if (r.statusCode == 200) {
         showToast(
