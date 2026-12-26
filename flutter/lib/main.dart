@@ -183,6 +183,23 @@ void runMobileApp() async {
   gFFI.userModel.refreshCurrentUser();
   runApp(App());
   await initUniLinks();
+  if (isIOS) _suiteLinks();
+}
+
+/// In der MatrixSuite am iPhone ist Matrix Connect kein eigenes Programm, sondern ein Bereich.
+/// Die Suite reicht den Link direkt herein, sobald die Oberfläche bereit ist.
+void _suiteLinks() {
+  const suite = MethodChannel('at.teammatrix/suite');
+  suite.setMethodCallHandler((ruf) async {
+    final link = ruf.arguments;
+    if (ruf.method == 'oeffne' &&
+        link is String &&
+        RegExp(r'^matrixconnect://connection/new/[0-9]{6,12}$')
+            .hasMatch(link)) {
+      handleUriLink(uriString: link);
+    }
+  });
+  suite.invokeMethod('bereit').catchError((_) => null);
 }
 
 void runMultiWindow(
