@@ -199,7 +199,7 @@ void _suiteLinks() {
     }
     if (ruf.method == 'oeffne' &&
         link is String &&
-        RegExp(r'^matrixconnect://connection/new/[0-9]{6,12}$')
+        RegExp(r'^matrixconnect://connection/new/[0-9]{6,12}(\?password=[A-Za-z0-9]{6,16})?$')
             .hasMatch(link)) {
       handleUriLink(uriString: link);
     }

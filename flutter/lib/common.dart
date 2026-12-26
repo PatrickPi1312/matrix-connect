@@ -2400,7 +2400,21 @@ bool handleUriLink({List<String>? cmdArgs, Uri? uri, String? uriString}) {
 }
 
 /// matrixconnect://hilfe/<code>: Ein Mitglied hat in der MatrixSuite Hilfe angefordert.
-/// Dieses Gerät meldet dafür einmal seine Nummer an Team Matrix. Verbinden muss die Person danach trotzdem selbst erlauben.
+/// Dieses Gerät meldet dafür einmal seine Nummer an Team Matrix. Verbinden muss die Person danach selbst erlauben,
+/// außer auf diesem Gerät ist „hilfe-ohne-frage“ = Y gesetzt (Matrix OS, eigene Geräte). Dann geht ein frischer Einmalcode mit,
+/// den Team Matrix nur dem zeigt, der die Anfrage übernommen hat.
+Future<String> _hilfeZugang() async {
+  if (await bind.mainGetOption(key: 'hilfe-ohne-frage') != 'Y') return '';
+  final alt = await bind.mainGetTemporaryPassword();
+  await bind.mainUpdateTemporaryPassword();
+  for (var i = 0; i < 20; i++) {
+    await Future.delayed(const Duration(milliseconds: 250));
+    final neu = await bind.mainGetTemporaryPassword();
+    if (neu != alt && RegExp(r'^[A-Za-z0-9]{6,16}$').hasMatch(neu)) return neu;
+  }
+  return '';
+}
+
 String _hilfeCode = '';
 Future<void> meldeHilfe(String code) async {
   if (!RegExp(r'^[A-Za-z0-9_-]{24,64}$').hasMatch(code) || code == _hilfeCode) {
@@ -2425,6 +2439,7 @@ Future<void> meldeHilfe(String code) async {
       return;
     }
   }
+  final zugang = await _hilfeZugang();
   for (var i = 0; i < 12; i++) {
     // Beim ersten Start dauert es etwas, bis das Fenster und die Nummer da sind.
     await Future.delayed(Duration(milliseconds: i == 0 ? 800 : 1500));
@@ -2436,7 +2451,11 @@ Future<void> meldeHilfe(String code) async {
       final r = await http.post(
           Uri.parse('https://gast.teammatrix.at/api/gast/hilfe/nummer'),
           headers: {'Content-Type': 'application/json'},
-          body: jsonEncode({'code': code, 'nummer': nummer}));
+          body: jsonEncode({
+            'code': code,
+            'nummer': nummer,
+            if (zugang.isNotEmpty) 'zugang': zugang
+          }));
       if (r.statusCode == 200) {
         showToast(
             'Deine Anfrage ist da. Lass Matrix Connect bitte offen, gleich verbindet sich jemand.');
