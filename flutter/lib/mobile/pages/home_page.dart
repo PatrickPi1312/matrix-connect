@@ -39,6 +39,14 @@ class HomePageState extends State<HomePage> {
     });
   }
 
+  /// Zeigt den Bereich, in dem der eigene Bildschirm freigegeben wird.
+  void zeigeFreigabe() {
+    final i = _pages.indexWhere((p) => p is ServerPage);
+    if (i >= 0) {
+      setState(() => _selectedIndex = i);
+    }
+  }
+
   @override
   void initState() {
     super.initState();

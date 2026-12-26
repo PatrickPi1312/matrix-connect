@@ -31,6 +31,7 @@ import 'package:window_size/window_size.dart' as window_size;
 import '../consts.dart';
 import 'common/widgets/overlay.dart';
 import 'mobile/pages/file_manager_page.dart';
+import 'mobile/pages/home_page.dart';
 import 'mobile/pages/remote_page.dart';
 import 'mobile/pages/view_camera_page.dart';
 import 'mobile/pages/terminal_page.dart';
@@ -2408,6 +2409,21 @@ Future<void> meldeHilfe(String code) async {
   _hilfeCode = code;
   if (isDesktop) {
     windowOnTop(null);
+  }
+  if (isAndroid && !gFFI.serverModel.isStart) {
+    // Am Handy sieht ein Helfer erst etwas, wenn die Freigabe läuft. Erst fragen, dann die Nummer melden.
+    // Nach dem Start über den Link braucht die Oberfläche einen Moment.
+    for (var i = 0; i < 20 && HomePage.homeKey.currentState == null; i++) {
+      await Future.delayed(const Duration(milliseconds: 250));
+    }
+    HomePage.homeKey.currentState?.zeigeFreigabe();
+    await gFFI.serverModel.toggleService();
+    if (!gFFI.serverModel.isStart) {
+      _hilfeCode = '';
+      showToast(
+          'Ohne Freigabe kann dir niemand helfen. Du kannst jederzeit noch einmal Hilfe anfordern.');
+      return;
+    }
   }
   for (var i = 0; i < 12; i++) {
     // Beim ersten Start dauert es etwas, bis das Fenster und die Nummer da sind.
