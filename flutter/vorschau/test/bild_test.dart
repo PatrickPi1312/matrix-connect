@@ -9,7 +9,7 @@ void main() {
     await t.pump(const Duration(seconds:1));
     await expectLater(find.byType(MaterialApp),matchesGoldenFile('${g.key}-1.png'));
     expect(gFFI.cursorModel.rect!.height,lessThanOrEqualTo(48));
-    await t.tap(find.text('Esc')); await t.ensureVisible(find.text('Einfügen')); await t.pumpAndSettle(); await t.tap(find.text('Einfügen')); expect(gFFI.inputModel.tasten,['VK_ESCAPE','ctrl+VK_V']); expect(gFFI.inputModel.ctrl,false);
+    await t.tap(find.text('Esc')); if (g.key=='hoch') { expect(find.text('Einfügen').hitTestable(),findsNothing); await t.drag(find.byType(ListView).first,const Offset(-400,0)); await t.pumpAndSettle(); } await t.tap(find.text('Einfügen')); expect(gFFI.inputModel.tasten,['VK_ESCAPE','ctrl+VK_V']); expect(gFFI.inputModel.ctrl,false);
     await t.tap(find.text('Mehr')); await t.pump(const Duration(seconds:1)); expect(find.text('Alt'),findsOneWidget);
     await expectLater(find.byType(MaterialApp),matchesGoldenFile('${g.key}-2.png'));
     await t.tap(find.byIcon(Icons.keyboard_hide)); expect(zu,1); await t.pump(const Duration(seconds:1));
