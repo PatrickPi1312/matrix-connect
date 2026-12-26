@@ -123,6 +123,9 @@ jobs:
 
       - name: Install vcpkg dependencies
         run: |
+          # Ohne diese Angabe entstehen die Teile nur für die neueste iOS-Fassung.
+          T=$(ls $VCPKG_ROOT/triplets/arm64-ios.cmake $VCPKG_ROOT/triplets/community/arm64-ios.cmake 2>/dev/null | head -1)
+          echo 'set(VCPKG_OSX_DEPLOYMENT_TARGET "15.0")' >> "$T"; cat "$T"
           if ! $VCPKG_ROOT/vcpkg \
             install \
             --triplet ${{ matrix.job.vcpkg-triplet }} \
@@ -153,6 +156,8 @@ jobs:
           path: ./
 
       - name: Build rustdesk lib
+        env:
+          IPHONEOS_DEPLOYMENT_TARGET: "15.0"
         run: |
           rustup target add ${{ matrix.job.target }}
           cargo build --locked --features flutter,hwcodec --release --target aarch64-apple-ios --lib
@@ -171,6 +176,8 @@ jobs:
           cp flutter/ios/Runner/bridge_generated.h baustein/ || find . -name bridge_generated.h -not -path "./target/*" -exec cp {} baustein/ \;
           cp flutter/ios/Runner/GeneratedPluginRegistrant.h flutter/ios/Runner/GeneratedPluginRegistrant.m baustein/
           git rev-parse HEAD > baustein/STAND
+          echo "Mindestfassungen in der Bibliothek:"
+          otool -l baustein/liblibrustdesk.a | awk '/minos|LC_VERSION_MIN_IPHONEOS/{if($1=="minos")z[$2]++;else alt=1} alt&&$1=="version"{z[$2]++;alt=0} END{for(v in z)print z[v],v}' | tee baustein/MINDESTFASSUNG
           ls -la baustein baustein/Release
           tar -czf baustein.tgz baustein
 
