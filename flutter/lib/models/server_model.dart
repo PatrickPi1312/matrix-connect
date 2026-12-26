@@ -376,7 +376,8 @@ class ServerModel with ChangeNotifier {
   }
 
   /// Toggle the screen sharing service.
-  toggleService() async {
+  /// [hilfe]: Jemand wartet auf Hilfe. Dann nur das Nötigste fragen, keine Ordner für Dateien und Protokolle.
+  toggleService({bool hilfe = false}) async {
     if (_isStart) {
       final res = await parent.target?.dialogManager
           .show<bool>((setState, close, context) {
@@ -401,7 +402,7 @@ class ServerModel with ChangeNotifier {
         stopService();
       }
     } else {
-      if (isAndroid) {
+      if (isAndroid && !hilfe) {
         try {
           await AndroidDocuments.requireLogFolder();
           await showAndroidFileTransferSetup(gFFI);
@@ -410,7 +411,8 @@ class ServerModel with ChangeNotifier {
         }
       }
       await checkRequestNotificationPermission();
-      if (bind.mainGetLocalOption(key: kOptionDisableFloatingWindow) != 'Y') {
+      if (!hilfe &&
+          bind.mainGetLocalOption(key: kOptionDisableFloatingWindow) != 'Y') {
         await checkFloatingWindowPermission();
       }
       final res = await parent.target?.dialogManager

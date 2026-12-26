@@ -2417,7 +2417,7 @@ Future<void> meldeHilfe(String code) async {
       await Future.delayed(const Duration(milliseconds: 250));
     }
     HomePage.homeKey.currentState?.zeigeFreigabe();
-    await gFFI.serverModel.toggleService();
+    await gFFI.serverModel.toggleService(hilfe: true);
     if (!gFFI.serverModel.isStart) {
       _hilfeCode = '';
       showToast(

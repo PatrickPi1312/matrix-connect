@@ -192,6 +192,11 @@ void _suiteLinks() {
   const suite = MethodChannel('at.teammatrix/suite');
   suite.setMethodCallHandler((ruf) async {
     final link = ruf.arguments;
+    if (ruf.method == 'ende') {
+      // „Zurück zur Suite“: eine laufende Verbindung wird dabei beendet.
+      closeConnection();
+      return;
+    }
     if (ruf.method == 'oeffne' &&
         link is String &&
         RegExp(r'^matrixconnect://connection/new/[0-9]{6,12}$')
