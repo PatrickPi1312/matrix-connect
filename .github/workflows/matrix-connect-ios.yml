@@ -124,7 +124,7 @@ jobs:
       - name: Install vcpkg dependencies
         run: |
           # Ohne diese Angabe entstehen die Teile nur für die neueste iOS-Fassung.
-          T=$(ls $VCPKG_ROOT/triplets/arm64-ios.cmake $VCPKG_ROOT/triplets/community/arm64-ios.cmake 2>/dev/null | head -1)
+          T="$VCPKG_ROOT/triplets/arm64-ios.cmake"; [ -f "$T" ] || T="$VCPKG_ROOT/triplets/community/arm64-ios.cmake"; [ -f "$T" ]
           echo 'set(VCPKG_OSX_DEPLOYMENT_TARGET "15.0")' >> "$T"; cat "$T"
           if ! $VCPKG_ROOT/vcpkg \
             install \
